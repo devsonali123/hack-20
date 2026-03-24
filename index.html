@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Study Planner</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f6f9;
+    }
+
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 24px;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    input, select, button {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #45a049;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #eef;
+      padding: 10px;
+      margin: 5px 0;
+      display: flex;
+      justify-content: space-between;
+      border-radius: 5px;
+    }
+
+    .completed {
+      text-decoration: line-through;
+      color: gray;
+    }
+
+    .progress-bar {
+      width: 100%;
+      background: #ddd;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 20px;
+      background: #4CAF50;
+      width: 0%;
+    }
+  </style>
+</head>
+<body>
+
+<header>📚 Smart Study Planner</header>
+
+<div class="container">
+
+  <div class="card">
+    <h3>Add Study Task</h3>
+    <input type="text" id="taskInput" placeholder="Enter subject or task">
+    <select id="priority">
+      <option value="Low">Low</option>
+      <option value="Medium">Medium</option>
+      <option value="High">High</option>
+    </select>
+    <button onclick="addTask()">Add Task</button>
+  </div>
+
+  <div class="card">
+    <h3>Task List</h3>
+    <ul id="taskList"></ul>
+  </div>
+
+  <div class="card">
+    <h3>Progress</h3>
+    <div class="progress-bar">
+      <div class="progress" id="progressBar"></div>
+    </div>
+    <p id="progressText">0% Completed</p>
+  </div>
+
+</div>
+
+<script>
+  let tasks = [];
+
+  function addTask() {
+    const input = document.getElementById("taskInput");
+    const priority = document.getElementById("priority").value;
+
+    if (input.value.trim() === "") {
+      alert("Please enter a task");
+      return;
+    }
+
+    const task = {
+      text: input.value,
+      priority: priority,
+      completed: false
+    };
+
+    tasks.push(task);
+    input.value = "";
+    renderTasks();
+  }
+
+  function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+      const li = document.createElement("li");
+
+      const span = document.createElement("span");
+      span.textContent = task.text + " (" + task.priority + ")";
+
+      if (task.completed) {
+        span.classList.add("completed");
+      }
+
+      span.onclick = () => toggleTask(index);
+
+      const delBtn = document.createElement("button");
+      delBtn.textContent = "Delete";
+      delBtn.onclick = () => deleteTask(index);
+
+      li.appendChild(span);
+      li.appendChild(delBtn);
+
+      list.appendChild(li);
+    });
+
+    updateProgress();
+  }
+
+  function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    renderTasks();
+  }
+
+  function deleteTask(index) {
+    tasks.splice(index, 1);
+    renderTasks();
+  }
+
+  function updateProgress() {
+    const total = tasks.length;
+    const completed = tasks.filter(t => t.completed).length;
+
+    const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+    document.getElementById("progressBar").style.width = percent + "%";
+    document.getElementById("progressText").textContent = percent + "% Completed";
+  }
+</script>
+
+</body>
+</html>
